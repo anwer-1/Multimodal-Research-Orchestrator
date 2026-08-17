@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Multimodal Research Orchestrator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#9889;</text></svg>" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ambient layers -->
+<div class="aurora" aria-hidden="true">
+  <span class="aurora-blob a"></span>
+  <span class="aurora-blob b"></span>
+  <span class="aurora-blob c"></span>
+</div>
+<div class="grid-layer" aria-hidden="true"></div>
+<div class="noise-layer" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ─────────────── top bar ─────────────── -->
+  <header class="topbar reveal" style="--d:0ms">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5eead4"/>
+              <stop offset="0.5" stop-color="#60a5fa"/>
+              <stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 2.6 L28.4 9.8 V22.2 L16 29.4 L3.6 22.2 V9.8 Z"
+                fill="none" stroke="url(#brandGrad)" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="16" cy="16" r="3.6" fill="url(#brandGrad)"/>
+          <circle class="brand-orbit" cx="16" cy="16" r="8.4" fill="none"
+                  stroke="url(#brandGrad)" stroke-width="1" stroke-dasharray="3 5" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Multimodal Research Orchestrator</h1>
+        <p class="brand-sub">Fixed-pipeline multi-agent system · SENG&nbsp;456</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- live metrics HUD -->
+      <div class="hud" id="hud">
+        <div class="hud-item" title="Elapsed time">
+          <span class="hud-label">time</span>
+          <span class="hud-value" id="hudTime">0.0s</span>
+        </div>
+        <div class="hud-sep"></div>
+        <div class="hud-item" title="Total tokens used">
+          <span class="hud-label">tokens</span>
+          <span class="hud-value" id="hudTokens">0</span>
+        </div>
+        <div class="hud-sep"></div>
+        <div class="hud-item" title="Automatic retries">
+          <span class="hud-label">retries</span>
+          <span class="hud-value" id="hudRetries">0</span>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="historyBtn" title="Run history (H)" aria-label="Run history">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>
+        </svg>
+      </button>
+
+      <div class="mode-pill" id="modePill">
+        <span class="mode-dot"></span>
+        <span id="modeLabel">connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─────────────── main ─────────────── -->
+  <main class="layout">
+
+    <section class="stage">
+
+      <div class="stage-head reveal" style="--d:80ms">
+        <div class="stage-head-left">
+          <h2 class="stage-title">Pipeline</h2>
+          <span class="stage-flow">plan → vision → research → write → review</span>
+        </div>
+
+        <div class="stage-head-right">
+          <div class="progress-ring" id="progressRing">
+            <svg viewBox="0 0 44 44" width="44" height="44">
+              <circle class="ring-track" cx="22" cy="22" r="18" />
+              <circle class="ring-fill" id="ringFill" cx="22" cy="22" r="18"
+                      transform="rotate(-90 22 22)" />
+            </svg>
+            <span class="ring-text" id="ringText">0<i>%</i></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-scroll">
+        <div class="canvas" id="canvas">
+          <svg class="edges" id="edges" aria-hidden="true">
+            <defs>
+              <linearGradient id="edgeFlow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
+                <stop offset="0.5" stop-color="#22d3ee" stop-opacity="1"/>
+                <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="packetGlow" x="-300%" y="-300%" width="700%" height="700%">
+                <feGaussianBlur stdDeviation="2.4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+          </svg>
+
+          <!-- agent nodes -->
+          <article class="node" data-agent="planner" style="--i:0">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 5.1-5.1 2.2 2.2-5.1z"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">idle</span></span>
+            </header>
+            <h3 class="node-name">Planner</h3>
+            <p class="node-desc">Breaks the topic into a numbered plan</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+              <span class="node-metric" data-metric="tokens"></span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+
+          <article class="node" data-agent="vision" style="--i:1">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">idle</span></span>
+            </header>
+            <h3 class="node-name">Vision</h3>
+            <p class="node-desc">Describes an optional image</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+              <span class="node-metric" data-metric="tokens"></span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+
+          <article class="node" data-agent="research" style="--i:2">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">idle</span></span>
+            </header>
+            <h3 class="node-name">Research</h3>
+            <p class="node-desc">Local keyword tool → findings</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+              <span class="node-metric" data-metric="tokens"></span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+
+          <article class="node" data-agent="writer" style="--i:3">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 20h16"/><path d="m14.5 4.5 5 5L9 20H4v-5z"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">idle</span></span>
+            </header>
+            <h3 class="node-name">Writer</h3>
+            <p class="node-desc">Drafts the short report</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+              <span class="node-metric" data-metric="tokens"></span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+
+          <article class="node" data-agent="reviewer" style="--i:4">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11.5 11.5 14 16 8.5"/><path d="M12 3 4.5 6.2v5.4c0 4.6 3.2 8.4 7.5 9.4 4.3-1 7.5-4.8 7.5-9.4V6.2z"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">idle</span></span>
+            </header>
+            <h3 class="node-name">Reviewer</h3>
+            <p class="node-desc">Approves or requests revision</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+              <span class="node-metric" data-metric="tokens"></span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+
+          <article class="node node-human" data-agent="human" style="--i:5">
+            <div class="node-glow"></div>
+            <header class="node-top">
+              <span class="node-icon">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                </svg>
+              </span>
+              <span class="node-state"><i class="state-dot"></i><span class="state-text">standby</span></span>
+            </header>
+            <h3 class="node-name">Human gate</h3>
+            <p class="node-desc">Authority boundary for revisions</p>
+            <footer class="node-foot">
+              <span class="node-metric" data-metric="time">—</span>
+            </footer>
+            <div class="node-bar"><i></i></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- console -->
+      <div class="console reveal" style="--d:200ms">
+        <div class="console-head">
+          <span class="console-title">
+            <i class="live-dot" id="liveDot"></i> Execution log
+          </span>
+          <div class="console-actions">
+            <button class="ghost-btn" id="copyLog">copy</button>
+            <button class="ghost-btn" id="clearLog">clear</button>
+          </div>
+        </div>
+        <div class="console-body" id="consoleBody">
+          <div class="console-line muted"><span class="ts">—</span>Idle. Describe a topic and run the pipeline.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────── sidebar ─────────────── -->
+    <aside class="sidebar">
+
+      <form class="panel reveal" id="runForm" style="--d:120ms">
+        <div class="panel-head">
+          <h2 class="panel-title">New run</h2>
+          <kbd class="kbd-hint">⌘↵</kbd>
+        </div>
+
+        <label class="field-label" for="topic">Topic / question</label>
+        <div class="field-wrap">
+          <textarea id="topic" class="field" rows="3" maxlength="2000"
+            placeholder="e.g. How does multi-agent orchestration help with multimodal tasks?" required></textarea>
+          <span class="char-count" id="topicCount">0</span>
+        </div>
+
+        <label class="field-label" for="reference">Reference text <span class="opt">optional</span></label>
+        <textarea id="reference" class="field" rows="3" maxlength="20000"
+          placeholder="Paste material for the research agent's keyword tool to analyze…"></textarea>
+
+        <label class="field-label">Image <span class="opt">optional · enables the vision agent</span></label>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Attach an image">
+          <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <div class="dz-empty" id="dropzoneEmpty">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/>
+            </svg>
+            <span class="dz-main">Drop an image or click to browse</span>
+            <span class="dz-hint">PNG · JPEG · WEBP · GIF · max 8 MB</span>
+          </div>
+          <div class="dz-preview hidden" id="dropzonePreviewWrap">
+            <img id="dropzonePreview" alt="Attached image preview" />
+            <div class="dz-meta">
+              <span class="dz-name" id="dropzoneName">image</span>
+              <span class="dz-size" id="dropzoneSize"></span>
+            </div>
+            <button type="button" class="ghost-btn" id="removeImage">remove</button>
+          </div>
+        </div>
+
+        <div class="run-row">
+          <button type="submit" class="run-btn" id="runBtn">
+            <span class="run-btn-shine"></span>
+            <svg class="run-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            <span id="runBtnLabel">Run pipeline</span>
+          </button>
+          <button type="button" class="cancel-btn hidden" id="cancelBtn" title="Cancel run (Esc)">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="panel output-panel reveal" style="--d:160ms">
+        <div class="panel-head">
+          <h2 class="panel-title">Output</h2>
+          <div class="panel-head-actions">
+            <button class="ghost-btn" id="copyOutput" title="Copy active panel">copy</button>
+            <button class="ghost-btn" id="exportBtn" disabled title="Download run as Markdown">export</button>
+          </div>
+        </div>
+
+        <div class="tabs" id="tabs" role="tablist">
+          <button class="tab active" data-tab="report" role="tab">Report</button>
+          <button class="tab" data-tab="plan" role="tab">Plan</button>
+          <button class="tab" data-tab="research" role="tab">Research</button>
+          <button class="tab" data-tab="vision" role="tab">Vision</button>
+          <button class="tab" data-tab="review" role="tab">Review</button>
+          <span class="tab-underline" id="tabUnderline"></span>
+        </div>
+
+        <div class="tab-panels" id="tabPanels">
+          <div class="tab-panel active" data-panel="report"><p class="empty-hint">No report yet — run the pipeline to generate one.</p></div>
+          <div class="tab-panel" data-panel="plan"><p class="empty-hint">No plan yet.</p></div>
+          <div class="tab-panel" data-panel="research"><p class="empty-hint">No findings yet.</p></div>
+          <div class="tab-panel" data-panel="vision"><p class="empty-hint">Attach an image to activate the vision agent.</p></div>
+          <div class="tab-panel" data-panel="review"><p class="empty-hint">No review yet.</p></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ─────────────── history drawer ─────────────── -->
+<div class="drawer-scrim hidden" id="drawerScrim"></div>
+<aside class="drawer hidden" id="historyDrawer" aria-label="Run history">
+  <div class="drawer-head">
+    <h2 class="drawer-title">Run history</h2>
+    <button class="icon-btn" id="closeDrawer" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="historyList">
+    <p class="empty-hint">No saved runs yet.</p>
+  </div>
+</aside>
+
+<!-- ─────────────── approval modal ─────────────── -->
+<div class="modal-scrim hidden" id="approvalModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-badge">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+      </svg>
+    </div>
+    <h2 class="modal-title" id="modalTitle">Human approval required</h2>
+    <p class="modal-body">
+      The reviewer will not sign off on this draft. The pipeline is paused —
+      it will not rewrite the report without your decision.
+    </p>
+    <div class="modal-reason" id="modalReason"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnAccept">Accept as-is</button>
+      <button class="btn btn-primary" id="btnRevise">
+        <span class="run-btn-shine"></span>Send back for revision
+      </button>
+    </div>
+    <p class="modal-foot">Revisions are capped at 2 rounds.</p>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
